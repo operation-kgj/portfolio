@@ -1,0 +1,126 @@
+:root {
+  color-scheme: dark;
+
+  /* Night city: navy sky, coral accent. Light sections use ink on pale blue. */
+  --noite: #0b1026;
+  --fundo: #0e1430;
+  --painel: #1a2350;
+  --estudo: #2a3674;
+  --linha-escura: #34407f;
+  --seta: #7c8ac9;
+  --texto: #f7f8fc;
+  --texto-2: #aeb9e8;
+  --claro: #edf0f8;
+  --linha-clara: #b9c1da;
+  --tinta-2: #48506e;
+  --coral: #ff6b57;
+
+  --fonte: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
+  --suave: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--fundo);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 400 1.125rem / 1.5 var(--fonte);
+}
+
+::selection {
+  background: var(--coral);
+  color: var(--noite);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  text-wrap: balance;
+}
+p,
+dd {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+a,
+button {
+  touch-action: manipulation;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--noite);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--coral);
+  color: var(--noite);
+}
+.botao.escuro {
+  background: var(--painel);
+  color: var(--texto);
+}
+.botao.claro {
+  background: var(--texto);
+}
+/* The stretched card link is left out: a transform would shrink its click area to the button. */
+.botao:not(.abre) {
+  transition: transform 0.14s var(--suave);
+}
+.botao:not(.abre):active {
+  transform: scale(0.98);
+}
+@media (hover: hover) and (pointer: fine) {
+  .botao:not(.abre):hover {
+    filter: brightness(1.07);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .botao:not(.abre) {
+    transition: none;
+  }
+}

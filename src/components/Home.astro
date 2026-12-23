@@ -1,0 +1,623 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Card from './Card.astro';
+import { perfil, nome, email, linkedin, ferramentas } from '../data/perfil';
+import { ui, home, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const p = perfil[lang];
+const projetos = (await getCollection('projetos')).sort((a, b) => a.data.ordem - b.data.ordem);
+const blocos = Array.from({ length: 37 });
+
+// Structured data for search and answer engines: who the page is about and what it shows.
+const endereco = new URL(home(lang), Astro.site).href;
+const autor = `${endereco}#autor`;
+const grafo = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfilePage',
+      url: endereco,
+      name: p.tituloPagina,
+      description: p.descricao,
+      inLanguage: t.htmlLang,
+      mainEntity: { '@id': autor },
+    },
+    {
+      '@type': 'Person',
+      '@id': autor,
+      name: nome,
+      jobTitle: p.cargo,
+      description: p.lead,
+      url: endereco,
+      email: `mailto:${email}`,
+      sameAs: [linkedin],
+      knowsAbout: [...ferramentas, ...p.setores],
+      address: { '@type': 'PostalAddress', addressLocality: 'São Paulo', addressCountry: 'BR' },
+    },
+    ...projetos.map(({ data }) => {
+      const c = lang === 'en' ? data.en : data;
+      return {
+        '@type': 'CreativeWork',
+        name: c.titulo,
+        abstract: `${c.pergunta} ${c.resposta}`,
+        url: data.link,
+        inLanguage: 'pt-BR',
+        creator: { '@id': autor },
+      };
+    }),
+  ],
+};
+---
+
+<Base lang={lang} title={p.tituloPagina} description={p.descricao} alternates={{ pt: home('pt'), en: home('en') }} jsonLd={grafo}>
+  <div class="hero">
+    <canvas class="cidade" data-cidade aria-hidden="true"></canvas>
+    <header class="topo miolo">
+      <p class="nome">{nome}</p>
+      <nav aria-label={t.principal}>
+        <a class="secao" href="#resultados">{t.resultados}</a>
+        <a class="secao" href="#projetos">{t.projetos}</a>
+        <a class="secao" href="#contato">{t.contato}</a>
+        <a class="idioma" href={home(t.outra.lang)} hreflang={ui[t.outra.lang].htmlLang} lang={ui[t.outra.lang].htmlLang}>
+          <span aria-hidden="true">{t.outra.sigla}</span><span class="sr-only">{t.outra.nome}</span>
+        </a>
+        <button type="button" class="som" aria-label={t.som} aria-pressed="false" data-botao-som hidden>
+          <svg viewBox="0 0 12 12" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor">
+            <path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z"></path>
+            <path class="onda" d="M8 4h1v4H8zM10 2h1v8h-1z"></path>
+          </svg>
+        </button>
+      </nav>
+    </header>
+    <div class="miolo abertura">
+      <h1 class="t-xl">{p.titulo}</h1>
+      <p class="lead">{p.lead}</p>
+      <div class="botoes">
+        <a class="botao" href={`mailto:${email}`} data-som>{t.falar}</a>
+        <a class="botao escuro" href="#projetos" data-som>{t.verProjetos}</a>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="claro-fundo" id="resultados" aria-labelledby="resultados-titulo">
+      <div class="miolo faixa">
+        <div class="lado">
+          <div>
+            <h2 class="t-l" id="resultados-titulo">{p.base.titulo}</h2>
+            <p class="base-texto">{p.base.texto}</p>
+          </div>
+          <div class="grafico" role="img" aria-label={p.base.grafico}>
+            <span>{p.base.antes}</span>
+            <div><span class="q cinza"></span></div>
+            <span>{p.base.hoje}</span>
+            <div class="cheio" data-blocos>{blocos.map(() => <span class="q" />)}</div>
+          </div>
+        </div>
+
+        <h2 class="t-l casos-titulo">{p.casos.titulo}</h2>
+        <p class="casos-texto">{p.casos.texto}</p>
+        <div class="caso cab" aria-hidden="true">{p.casos.colunas.map((c) => <span>{c}</span>)}</div>
+        <ul class="casos">
+          {p.casos.lista.map(([problema, fiz, mudou]) => (
+            <li class="caso">
+              <h3>{problema}</h3>
+              <p>{fiz}</p>
+              <p class="ganho">{mudou}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="aviso">{p.casos.aviso}</p>
+      </div>
+    </section>
+
+    <section class="miolo faixa" id="projetos" aria-labelledby="projetos-titulo">
+      <h2 class="t-l com-espaco" id="projetos-titulo">{t.tituloProjetos}</h2>
+      <div class="projetos">{projetos.map((projeto) => <Card projeto={projeto} lang={lang} />)}</div>
+    </section>
+
+    <section class="claro-fundo" aria-labelledby="ferramentas-titulo">
+      <div class="miolo faixa">
+        <h2 class="ferramentas-titulo" id="ferramentas-titulo">{t.ferramentas}</h2>
+        <ul class="ferramentas">{ferramentas.map((f) => <li>{f}</li>)}</ul>
+        <dl class="sobre">
+          {p.sobre.map(([termo, texto]) => (
+            <div>
+              <dt>{termo}</dt>
+              <dd>{texto}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section class="miolo faixa" aria-labelledby="processo-titulo">
+      <h2 class="t-l com-espaco" id="processo-titulo">{p.processo.titulo}</h2>
+      <ol class="ciclo">
+        {p.processo.passos.map((passo) => (
+          <li class:list={{ estudo: !passo.faz }}>
+            <h3>{passo.titulo}</h3>
+            <p>{passo.texto}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="volta"><p>{p.processo.volta}</p></div>
+      <div class="legenda">
+        <span>{p.processo.faz}</span>
+        <span class="estudo">{p.processo.estuda}</span>
+      </div>
+      <p class="crenca">{p.crenca}</p>
+    </section>
+
+    <section class="fim" id="contato" aria-labelledby="contato-titulo">
+      <canvas class="cidade" data-cidade-fim aria-hidden="true"></canvas>
+      <div class="miolo">
+        <h2 class="t-xl" id="contato-titulo">{p.contato.titulo}</h2>
+        <p class="contato-texto">{p.contato.texto}</p>
+        <div class="botoes">
+          <a class="botao" href={`mailto:${email}`} data-som>{t.mandarEmail}</a>
+          <a class="botao escuro" href={linkedin} target="_blank" rel="noopener" data-som>LinkedIn</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/cena';
+</script>
+
+<style>
+  .miolo {
+    max-width: 1168px;
+    margin: 0 auto;
+    /* Never narrower than a phone's notch when it lies on its side. */
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+  }
+  .faixa {
+    padding-top: clamp(72px, 9vw, 120px);
+    padding-bottom: clamp(72px, 9vw, 120px);
+  }
+  .claro-fundo {
+    background: var(--claro);
+    color: var(--noite);
+  }
+
+  .t-xl,
+  .t-l {
+    letter-spacing: -0.03em;
+    overflow-wrap: break-word;
+  }
+  .t-xl {
+    font-size: clamp(2.625rem, 6.6vw, 5.375rem);
+    line-height: 0.98;
+    max-width: 9.6em;
+  }
+  .t-l {
+    font-size: clamp(2.125rem, 4.6vw, 3.75rem);
+    line-height: 1.04;
+  }
+  .com-espaco {
+    margin-bottom: 48px;
+  }
+
+  /* Opening: the city is drawn in cena.ts, behind the text. */
+  .hero,
+  .fim {
+    position: relative;
+    overflow: hidden;
+    background: var(--noite);
+    padding-bottom: 300px;
+  }
+  .hero {
+    min-height: 840px;
+  }
+  .cidade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+  .hero > .miolo,
+  .fim > .miolo {
+    position: relative;
+  }
+  .topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+  .nome {
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  nav a {
+    padding: 12px 0;
+    text-decoration: none;
+  }
+  .idioma {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-right: -20px;
+  }
+  .som {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: var(--painel);
+    color: var(--texto);
+    cursor: pointer;
+  }
+  .som[hidden] {
+    display: none;
+  }
+  .onda {
+    opacity: 0.25;
+  }
+  .som[aria-pressed='true'] .onda {
+    opacity: 1;
+  }
+  .abertura {
+    padding-top: clamp(24px, 4.4vw, 56px);
+  }
+  .lead {
+    margin-top: 24px;
+    max-width: 48ch;
+    font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+    text-wrap: balance;
+  }
+  .botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  /* 37 blocks where there was one: loose pieces fall and fit into one solid base. */
+  .lado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px 80px;
+    align-items: center;
+  }
+  .lado > * {
+    flex: 1 1 380px;
+    min-width: 0;
+  }
+  .base-texto {
+    margin-top: 20px;
+    max-width: 42ch;
+    font-size: 1.1875rem;
+    color: var(--tinta-2);
+  }
+  .grafico {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    font-weight: 600;
+  }
+  .cheio {
+    display: flex;
+    /* Rows stack from the ground up, so the unfinished one is on top. */
+    flex-wrap: wrap-reverse;
+    gap: 5px;
+    max-width: 366px;
+    overflow: clip;
+  }
+  .q {
+    display: block;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    background: var(--coral);
+  }
+  .q.cinza {
+    background: #8e99bc;
+  }
+  /* Pieces wait out of sight and drop in: see blocos.ts. */
+  .cheio:global(.espera) .q {
+    opacity: 0;
+  }
+
+  .casos-titulo {
+    margin-top: clamp(72px, 8vw, 112px);
+  }
+  .casos-texto {
+    margin: 20px 0 48px;
+    max-width: 72ch;
+    font-size: 1.1875rem;
+    color: var(--tinta-2);
+    text-wrap: balance;
+  }
+  .casos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--linha-clara);
+  }
+  .caso {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 0.8fr);
+    gap: 8px 48px;
+    padding: 28px 0;
+    border-top: 1px solid var(--linha-clara);
+  }
+  .cab {
+    padding: 0 0 12px;
+    border: 0;
+    font-size: 1rem;
+    color: var(--tinta-2);
+  }
+  .caso h3 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .caso p {
+    color: var(--tinta-2);
+  }
+  .caso .ganho {
+    position: relative;
+    padding-left: 20px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--noite);
+    text-wrap: balance;
+  }
+  .ganho::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.42em;
+    width: 10px;
+    height: 10px;
+    background: var(--coral);
+  }
+  .aviso {
+    margin-top: 56px;
+    font-size: 0.9375rem;
+    color: var(--tinta-2);
+  }
+
+  .projetos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 64px 40px;
+  }
+
+  .ferramentas-titulo {
+    margin-bottom: 24px;
+    font-size: 1.375rem;
+  }
+  .ferramentas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1em 0.5em;
+    font-size: clamp(min(2.75rem, 13.75vw), 7vw, 5.5rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  .ferramentas li {
+    display: flex;
+    align-items: center;
+    gap: 0.28em;
+  }
+  .ferramentas li::before {
+    content: '';
+    flex: none;
+    width: 0.26em;
+    height: 0.26em;
+    background: var(--coral);
+  }
+  .sobre {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px 48px;
+    margin: 64px 0 0;
+  }
+  .sobre > div {
+    flex: 1 1 260px;
+  }
+  .sobre dt {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .sobre dd {
+    margin: 6px 0 0;
+    max-width: 30ch;
+    color: var(--tinta-2);
+  }
+
+  /* Five steps; the bracket under them shows that the last one feeds the first. */
+  .ciclo {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: 6px;
+  }
+  .ciclo li {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 12px;
+    padding: 24px 20px 28px;
+    background: var(--coral);
+    color: var(--noite);
+  }
+  .ciclo .estudo {
+    background: var(--estudo);
+    color: var(--texto);
+  }
+  .ciclo h3 {
+    font-size: 1.3125rem;
+    line-height: 1.2;
+  }
+  .volta {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 30px;
+    margin: 12px 10% 14px;
+    border: 4px solid var(--seta);
+    border-top: 0;
+  }
+  .volta::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: -8px;
+    border: 10px solid transparent;
+    border-top: 0;
+    border-bottom: 12px solid var(--seta);
+  }
+  .volta p {
+    padding: 0 18px;
+    background: var(--fundo);
+    color: var(--texto-2);
+    transform: translateY(calc(50% + 2px));
+  }
+  .legenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 32px;
+    margin-top: 28px;
+    color: var(--texto-2);
+  }
+  .legenda span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .legenda span::before {
+    content: '';
+    flex: none;
+    width: 16px;
+    height: 16px;
+    background: var(--coral);
+  }
+  .legenda .estudo::before {
+    background: var(--estudo);
+  }
+  .crenca {
+    margin-top: 112px;
+    max-width: 17em;
+    font-size: clamp(2rem, 4.8vw, 3.875rem);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .fim {
+    min-height: 720px;
+  }
+  .fim > .miolo {
+    padding-top: 88px;
+  }
+  .fim .t-xl {
+    max-width: 9em;
+  }
+  .contato-texto {
+    margin-top: 24px;
+    max-width: 34ch;
+    font-size: 1.25rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    nav a:hover {
+      text-decoration: underline;
+      text-underline-offset: 6px;
+      text-decoration-thickness: 2px;
+    }
+  }
+  @media (max-width: 960px) {
+    .ciclo {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      row-gap: 6px;
+    }
+    .ciclo li {
+      display: block;
+    }
+    .ciclo p {
+      margin-top: 8px;
+    }
+    .volta {
+      display: block;
+      height: auto;
+      margin: 20px 0 0;
+      border: 0;
+    }
+    .volta p {
+      padding: 0;
+      transform: none;
+    }
+    .volta::before {
+      display: none;
+    }
+  }
+  @media (max-width: 860px) {
+    .caso {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cab {
+      display: none;
+    }
+    .ganho {
+      margin-top: 6px;
+    }
+  }
+  @media (max-width: 760px) {
+    .secao {
+      display: none;
+    }
+    .hero {
+      min-height: 900px;
+    }
+    .lead {
+      text-wrap: pretty;
+    }
+    nav {
+      gap: 8px;
+    }
+    .idioma {
+      margin-right: 0;
+    }
+  }
+</style>

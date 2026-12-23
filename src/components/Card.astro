@@ -1,0 +1,125 @@
+---
+// A project: screenshot, the question it answers and one link. The link stretches over the whole card.
+import type { CollectionEntry } from 'astro:content';
+import { url } from '../lib/url';
+import { ui, type Lang } from '../i18n/ui';
+
+interface Props {
+  projeto: CollectionEntry<'projetos'>;
+  lang: Lang;
+}
+
+const { projeto, lang } = Astro.props;
+const t = ui[lang];
+const p = projeto.data;
+const c = lang === 'en' ? p.en : p;
+const foto = (sufixo = '') => url(`fotos/${p.foto}${sufixo}.webp`);
+const campos = ['pergunta', 'resposta', 'decisao', 'dados'] as const;
+---
+
+<article class="proj">
+  <div class="tela">
+    <img
+      src={foto()}
+      srcset={`${foto('-840')} 840w, ${foto()} 1440w`}
+      sizes="(max-width: 900px) 92vw, 540px"
+      width="1440"
+      height="810"
+      alt={c.alt}
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  <h3>{c.titulo}</h3>
+  <dl>
+    {campos.map((campo) => (
+      <div>
+        <dt>{t.campos[campo]}</dt>
+        <dd>{c[campo]}</dd>
+      </div>
+    ))}
+  </dl>
+  <div class="acao">
+    <a class="botao claro abre" href={p.link} target="_blank" rel="noopener noreferrer" aria-label={`${t.explorar}: ${c.titulo} (${t.novaAba})`} data-som>
+      {t.explorar}
+    </a>
+    {t.idiomaBi && <p class="nota">{t.idiomaBi}</p>}
+    <p class="nota so-cel">{t.celular}</p>
+  </div>
+</article>
+
+<style>
+  .proj {
+    position: relative;
+    flex: 1 1 400px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .tela {
+    padding: 12px;
+    background: var(--painel);
+  }
+  .tela img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  h3 {
+    margin: 28px 0 20px;
+    font-size: 1.875rem;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  dl {
+    margin: 0 0 28px;
+  }
+  dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 20px;
+    padding: 14px 0;
+    border-top: 1px solid var(--linha-escura);
+  }
+  dt {
+    flex: 0 0 150px;
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+    flex: 1 1 200px;
+    color: var(--texto-2);
+  }
+  .acao {
+    margin-top: auto;
+  }
+  .abre::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .nota {
+    margin-top: 14px;
+    font-size: 0.9375rem;
+    color: var(--texto-2);
+  }
+  .nota + .nota {
+    margin-top: 4px;
+  }
+  .so-cel {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .proj:hover .tela {
+      outline: 3px solid var(--coral);
+    }
+    .proj:hover .abre {
+      background: var(--coral);
+    }
+  }
+  @media (max-width: 760px) {
+    .so-cel {
+      display: block;
+    }
+  }
+</style>
