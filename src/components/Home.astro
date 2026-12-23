@@ -127,6 +127,7 @@ const grafo = {
       <div class="miolo faixa">
         <h2 class="ferramentas-titulo" id="ferramentas-titulo">{t.ferramentas}</h2>
         <ul class="ferramentas">{ferramentas.map((f) => <li>{f}</li>)}</ul>
+        <p class="este-site">{p.esteSite}</p>
         <dl class="sobre">
           {p.sobre.map(([termo, texto]) => (
             <div>
@@ -440,6 +441,11 @@ const grafo = {
     width: 0.26em;
     height: 0.26em;
     background: var(--coral);
+  }
+  .este-site {
+    margin-top: 28px;
+    font-size: 1rem;
+    color: var(--tinta-2);
   }
   .sobre {
     display: flex;

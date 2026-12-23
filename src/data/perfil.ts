@@ -18,11 +18,11 @@ export const perfil = {
     lead: 'Transformo dados em inteligência estratégica, desenvolvendo produtos e soluções analíticas que revelam oportunidades, respondem a desafios complexos e geram valor real para os negócios.',
 
     base: {
-      titulo: '37x mais dados prontos para previsão.',
+      titulo: '37x mais rotas prontas para previsão.',
       texto: 'Estruturo, exploro e limpo os dados que alimentam os modelos. A estatística separa o ruído do sinal, e a ciência de dados recebe uma base em que pode confiar.',
       antes: 'Antes',
       hoje: 'Hoje',
-      grafico: 'Antes, 1 bloco de dados. Hoje, 37 blocos.',
+      grafico: 'Antes, 1 bloco de rotas. Hoje, 37 blocos.',
     },
 
     casos: {
@@ -39,6 +39,7 @@ export const perfil = {
       aviso: 'Trabalho com dados confidenciais, por isso só proporções e termos gerais.',
     },
 
+    esteSite: 'Este site foi feito com Astro, TypeScript e Canvas, e publicado com GitHub Actions.',
     sobre: [
       ['Onde já atuei', 'Agronegócio, commodities, logística e serviços financeiros'],
       ['Formação', 'MBA em Gestão de Negócios, USP/ESALQ'],
@@ -77,11 +78,11 @@ export const perfil = {
     lead: 'I turn data into strategic intelligence, building analytical products and solutions that reveal opportunities, answer complex challenges and create real value for the business.',
 
     base: {
-      titulo: '37x more data ready for forecasting.',
+      titulo: '37x more routes ready for forecasting.',
       texto: 'I structure, explore and clean the data that feeds the models. Statistics separates noise from signal, and data science gets a base it can trust.',
       antes: 'Before',
       hoje: 'Today',
-      grafico: 'Before, 1 block of data. Today, 37 blocks.',
+      grafico: 'Before, 1 block of routes. Today, 37 blocks.',
     },
 
     casos: {
@@ -98,6 +99,7 @@ export const perfil = {
       aviso: 'I work with confidential data, so this page uses only proportions and general terms.',
     },
 
+    esteSite: 'This site was built with Astro, TypeScript and Canvas, and deployed with GitHub Actions.',
     sobre: [
       ['Where I have worked', 'Agribusiness, commodities, logistics and financial services'],
       ['Education', 'MBA in Business Management, USP/ESALQ'],
