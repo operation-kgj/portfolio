@@ -32,7 +32,7 @@ export const perfil = {
       lista: [
         ['O time não sabia qual cliente precisava de ação hoje.', 'Reuni painéis separados e consultas avulsas em um painel só, feito em Python e Django.', 'Fila do dia pronta, em produção'],
         ['A previsão de preço cobria poucas rotas.', 'Validei o modelo criado pela ciência de dados e o levei até a tela de quem decide.', 'De dezenas para milhares de rotas'],
-        ['Um cálculo lento travava o crescimento do produto.', 'Reescrevi com NumPy e conferi cada resultado contra a versão antiga.', '30x mais rápido, mesmo resultado'],
+        ['Um cálculo lento travava o crescimento do produto.', 'Participei da construção da nova versão em NumPy, conferida contra a antiga.', '30x mais rápido, mesmo resultado'],
         ['Poucos lançamentos fora de escala distorciam os números da liderança.', 'Auditei os painéis e defini uma regra de quarentena para o que foge do padrão.', 'Só entra na conta o que foi conferido'],
         ['O Comercial não sabia quem procurar, nem quando.', 'Estudei a sazonalidade de cada empresa e entreguei uma lista por prioridade.', 'Aviso semanas antes do pico de faturamento'],
       ],
@@ -92,7 +92,7 @@ export const perfil = {
       lista: [
         ['The team did not know which client needed action today.', 'I brought separate dashboards and one-off queries into a single panel, built in Python and Django.', 'Daily queue ready, in production'],
         ['The price forecast covered few routes.', 'I validated the model created by data science and took it to the screen where decisions are made.', 'From dozens to thousands of routes'],
-        ['A slow calculation was holding back product growth.', 'I rewrote it with NumPy and checked every result against the old version.', '30x faster, same result'],
+        ['A slow calculation was holding back product growth.', 'I took part in building the new NumPy version, checked against the old one.', '30x faster, same result'],
         ['A few out-of-scale entries were distorting the numbers leadership used.', 'I audited the dashboards and defined a quarantine rule for anything outside the pattern.', 'Only checked data enters the totals'],
         ['Sales did not know who to contact, or when.', 'I studied the seasonality of each company and delivered a list ranked by priority.', 'Notice weeks before the billing peak'],
       ],
